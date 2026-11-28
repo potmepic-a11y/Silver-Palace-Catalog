@@ -23,14 +23,14 @@
       background: #2b3258;
       border-radius: 4px;
     }
-    .img-exact {
-      width: 147px !important;
-      height: 193px !important;
+    .img-compact {
+      width: 70px !important;
+      height: 92px !important;
       object-fit: cover;
     }
     .img-half {
-      width: 73.5px !important;
-      height: 96.5px !important;
+      width: 52px !important;
+      height: 68px !important;
       object-fit: cover;
     }
   </style>
@@ -38,11 +38,11 @@
 <body class="min-h-screen flex flex-col pb-12">
 
   <!-- HEADER -->
-  <header class="bg-[#111428] border-b border-[#2b3258] py-5 px-6 shadow-lg">
-    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+  <header class="bg-[#111428] border-b border-[#2b3258] py-4 px-4 sm:px-6 shadow-lg">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <div class="w-3 h-3 rounded-full bg-emerald-400 animate-pulse"></div>
-        <h1 class="text-2xl font-bold tracking-wider text-white uppercase">LIVE ACCOUNT INVENTORY</h1>
+        <h1 class="text-xl sm:text-2xl font-bold tracking-wider text-white uppercase">LIVE ACCOUNT INVENTORY</h1>
       </div>
       <div class="flex items-center gap-3 text-sm text-slate-400">
         <span id="sync-status" class="flex items-center gap-2 bg-[#1b203e] px-3 py-1.5 rounded-lg border border-[#2b3258]">
@@ -56,19 +56,19 @@
   <main class="max-w-7xl mx-auto w-full px-4 sm:px-6 mt-6 flex-1 space-y-6">
 
     <!-- QUICK FILTER BOX -->
-    <div class="bg-[#111428] border border-[#2b3258] rounded-2xl p-5 shadow-xl">
+    <div class="bg-[#111428] border border-[#2b3258] rounded-2xl p-4 sm:p-5 shadow-xl">
       <div class="flex items-center justify-between mb-4">
         <div class="flex items-center gap-3">
           <div class="p-2 bg-[#1b203e] rounded-lg text-purple-400">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path></svg>
           </div>
           <div>
-            <h2 class="text-lg font-bold text-white">Quick Filter Roster & Cards</h2>
+            <h2 class="text-base sm:text-lg font-bold text-white">Quick Filter Roster & Cards</h2>
             <p class="text-xs text-slate-400">Select characters to filter available accounts</p>
           </div>
         </div>
         <div class="flex items-center gap-2">
-          <span id="selected-count-badge" class="hidden bg-purple-600/30 text-purple-300 border border-purple-500/50 text-xs font-semibold px-3 py-1 rounded-full">
+          <span id="selected-count-badge" class="hidden bg-purple-600/30 text-purple-300 border border-purple-500/50 text-xs font-semibold px-2.5 py-1 rounded-full">
             0 Selected
           </span>
           <button onclick="clearAllFilters()" class="text-xs bg-[#1b203e] hover:bg-[#2b3258] text-slate-300 px-3 py-1.5 rounded-lg border border-[#2b3258] transition">
@@ -77,23 +77,23 @@
         </div>
       </div>
 
-      <!-- FILTER CAROUSEL -->
-      <div id="quick-filter-container" class="flex gap-4 overflow-x-auto pb-4 custom-scrollbar pt-2">
+      <!-- FILTER ROSTER CONTAINER (WRAP TANPA SCROLL HORIZONTAL) -->
+      <div id="quick-filter-container" class="flex flex-wrap gap-2 pt-1">
       </div>
     </div>
 
     <!-- ACTIVE FILTER BAR -->
-    <div id="active-filter-bar" class="hidden bg-[#111428] border border-[#2b3258] rounded-xl px-6 py-5 flex flex-wrap items-center justify-between gap-4 shadow-lg">
-      <div class="flex items-center gap-4 flex-wrap">
-        <span class="text-sm font-semibold text-slate-300 flex items-center gap-2">
-          <svg class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path></svg>
+    <div id="active-filter-bar" class="hidden bg-[#111428] border border-[#2b3258] rounded-xl px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3 shadow-lg">
+      <div class="flex items-center gap-3 flex-wrap">
+        <span class="text-xs sm:text-sm font-semibold text-slate-300 flex items-center gap-2">
+          <svg class="w-4 h-4 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 00-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path></svg>
           Active Filters:
         </span>
-        <div id="active-tags-container" class="flex items-center gap-3 flex-wrap">
+        <div id="active-tags-container" class="flex items-center gap-2 flex-wrap">
         </div>
       </div>
-      <button onclick="clearAllFilters()" class="text-sm bg-[#1b203e] hover:bg-[#2b3258] text-slate-200 px-4 py-2 rounded-lg border border-[#2b3258] transition flex items-center gap-2">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+      <button onclick="clearAllFilters()" class="text-xs sm:text-sm bg-[#1b203e] hover:bg-[#2b3258] text-slate-200 px-3 py-1.5 rounded-lg border border-[#2b3258] transition flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
         Clear Filter
       </button>
     </div>
@@ -108,10 +108,10 @@
     const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz-VmbokM4jj8N6C9OGgVC6JhwifkU7RJOxEn2qEoZLS4-S-6azlGvE4uUOykL-p1UE/exec";
 
     let ALL_ITEMS = [
-      { name: 'Alf', color: '#581c87', img: '' },
-      { name: 'Argos', color: '#991b1b', img: '' },
-      { name: 'Bentham', color: '#1e3a8a', img: '' },
-      { name: 'Cinderella', color: '#064e3b', img: '' }
+      { name: 'Alf', img: '', star: 5 },
+      { name: 'Argos', img: '', star: 5 },
+      { name: 'Bentham', img: '', star: 4 },
+      { name: 'Cinderella', img: '', star: 5 }
     ];
 
     let accountsData = [];
@@ -132,7 +132,7 @@
       const listContainer = document.getElementById('account-list');
       if (!listContainer) return;
       listContainer.innerHTML = `
-        <div class="bg-[#111428] border border-[#2b3258] rounded-2xl p-10 text-center text-slate-400">
+        <div class="bg-[#111428] border border-[#2b3258] rounded-2xl p-8 text-center text-slate-400">
           <p class="text-sm font-semibold text-slate-300">Loading accounts...</p>
         </div>
       `;
@@ -147,12 +147,14 @@
         const data = await response.json();
 
         if (data && Array.isArray(data.items) && data.items.length > 0) {
-          const palette = ['#581c87', '#991b1b', '#1e3a8a', '#172554', '#064e3b', '#312e81'];
-          ALL_ITEMS = data.items.map((it, idx) => ({
-            name: it.name,
-            img: it.img || '',
-            color: palette[idx % palette.length]
-          }));
+          ALL_ITEMS = data.items.map(it => {
+            const starNum = parseInt(String(it.star ?? '').trim(), 10);
+            return {
+              name: it.name,
+              img: it.img || '',
+              star: starNum === 4 ? 4 : 5
+            };
+          });
         }
 
         if (data && Array.isArray(data.accounts)) {
@@ -181,7 +183,20 @@
 
     function getItemInfo(name) {
       const found = ALL_ITEMS.find(i => i.name.toLowerCase() === String(name).toLowerCase());
-      return found || { name: name, color: '#3b82f6', img: '' };
+      return found || { name: name, img: '', star: 5 };
+    }
+
+    function getRarityStyle(star) {
+      if (Number(star) === 4) {
+        return {
+          gradient: 'linear-gradient(180deg, #7e22ce 0%, #581c87 65%, #3b0764 100%)',
+          borderClass: 'border-purple-400/70'
+        };
+      }
+      return {
+        gradient: 'linear-gradient(180deg, #9c7a66 0%, #6b4c35 55%, #3d2817 100%)',
+        borderClass: 'border-amber-500/60'
+      };
     }
 
     function renderQuickFilters() {
@@ -189,22 +204,23 @@
       if (!container) return;
       container.innerHTML = ALL_ITEMS.map(item => {
         const isSelected = !!selectedFilters[item.name];
+        const rarity = getRarityStyle(item.star);
         return `
           <div onclick="toggleQuickFilter('${item.name}')" 
-               class="relative flex-shrink-0 cursor-pointer rounded-2xl overflow-hidden border-2 transition-all duration-200 select-none group ${isSelected ? 'border-purple-500 ring-2 ring-purple-500/50 scale-[1.02]' : 'border-[#2b3258] hover:border-slate-500'}">
+               class="relative flex-shrink-0 cursor-pointer rounded-xl overflow-hidden border transition-all duration-200 select-none group ${isSelected ? 'border-purple-400 ring-2 ring-purple-500/50 scale-[1.02]' : `${rarity.borderClass} hover:border-white/50`}">
             
-            <div class="img-exact flex flex-col items-center justify-center p-3 text-center relative" style="background: linear-gradient(135deg, ${item.color}, #0f172a)">
-              ${item.img ? `<img src="${item.img}" alt="${item.name}" class="w-full h-full object-cover rounded-xl" />` : `<span class="text-white font-bold text-xl drop-shadow-md">${item.name}</span>`}
+            <div class="img-compact flex flex-col items-center justify-center p-1 text-center relative" style="background: ${rarity.gradient}">
+              ${item.img ? `<img src="${item.img}" alt="${item.name}" class="w-full h-full object-cover rounded-lg" />` : `<span class="text-white font-bold text-xs leading-tight drop-shadow-md">${item.name}</span>`}
               
               ${isSelected ? `
-                <div class="absolute top-2 right-2 bg-white text-purple-900 rounded-full p-1 shadow-lg">
-                  <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>
+                <div class="absolute top-1 right-1 bg-white text-purple-900 rounded-full p-0.5 shadow-md">
+                  <svg class="w-2.5 h-2.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>
                 </div>
               ` : ''}
             </div>
 
-            <div class="bg-[#111428]/90 py-1.5 px-2 text-center border-t border-[#2b3258]">
-              <span class="text-xs font-semibold text-slate-200 group-hover:text-purple-300 transition">${item.name}</span>
+            <div class="bg-[#111428]/95 py-1 px-1 text-center border-t border-[#2b3258]">
+              <span class="text-[10px] font-semibold text-slate-200 group-hover:text-purple-300 transition truncate block max-w-[66px] mx-auto">${item.name}</span>
             </div>
           </div>
         `;
@@ -262,18 +278,19 @@
       bar.classList.remove('hidden');
       container.innerHTML = keys.map(name => {
         const itemInfo = getItemInfo(name);
+        const rarity = getRarityStyle(itemInfo.star);
         const count = selectedFilters[name];
         return `
-          <div class="flex items-center gap-3 bg-[#1b203e] border border-purple-500/40 rounded-xl p-2 pr-4 shadow-md">
-            <div class="img-half rounded-lg flex flex-col items-center justify-center font-bold text-white text-xs text-center p-1 border border-white/10 overflow-hidden" style="background: linear-gradient(135deg, ${itemInfo.color}, #0f172a)">
-              ${itemInfo.img ? `<img src="${itemInfo.img}" alt="${name}" class="w-full h-full object-cover rounded-md" />` : `<span>${name}</span>`}
+          <div class="flex items-center gap-2 bg-[#1b203e] border border-purple-500/40 rounded-lg p-1.5 pr-3 shadow-md">
+            <div class="img-half rounded-md flex flex-col items-center justify-center font-bold text-white text-[10px] text-center p-0.5 border border-white/10 overflow-hidden" style="background: ${rarity.gradient}">
+              ${itemInfo.img ? `<img src="${itemInfo.img}" alt="${name}" class="w-full h-full object-cover rounded-sm" />` : `<span>${name}</span>`}
             </div>
-            <div class="flex items-center gap-2">
-              <span class="text-sm font-semibold text-white">${name}</span>
-              <span class="text-xs bg-purple-900/80 text-purple-200 border border-purple-400/30 px-2 py-0.5 rounded-md font-bold">×${count}</span>
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-semibold text-white">${name}</span>
+              <span class="text-[10px] bg-purple-900/80 text-purple-200 border border-purple-400/30 px-1.5 py-0.5 rounded font-bold">×${count}</span>
             </div>
-            <button onclick="removeFilter('${name}')" class="text-slate-400 hover:text-red-400 transition ml-1 p-1">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            <button onclick="removeFilter('${name}')" class="text-slate-400 hover:text-red-400 transition ml-0.5 p-0.5">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
             </button>
           </div>
         `;
@@ -303,9 +320,9 @@
 
       if (filteredAccounts.length === 0) {
         listContainer.innerHTML = `
-          <div class="bg-[#111428] border border-[#2b3258] rounded-2xl p-12 text-center text-slate-400">
-            <svg class="w-12 h-12 mx-auto mb-3 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 9.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-            <p class="text-base font-semibold text-slate-300">No available accounts match your active filters.</p>
+          <div class="bg-[#111428] border border-[#2b3258] rounded-2xl p-8 sm:p-12 text-center text-slate-400">
+            <svg class="w-10 h-10 sm:w-12 sm:h-12 mx-auto mb-3 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 9.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            <p class="text-sm sm:text-base font-semibold text-slate-300">No available accounts match your active filters.</p>
             <p class="text-xs text-slate-500 mt-1">Try clearing some filters to see more results.</p>
           </div>
         `;
@@ -314,35 +331,36 @@
 
       listContainer.innerHTML = filteredAccounts.map(acc => {
         return `
-          <div class="bg-[#111428] border border-[#2b3258] rounded-2xl p-5 shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6 hover:border-slate-600 transition">
+          <div class="bg-[#111428] border border-[#2b3258] rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4 sm:gap-6 hover:border-slate-600 transition">
             
-            <div class="flex-1 w-full overflow-x-auto custom-scrollbar pb-2">
-              <span class="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-3">Characters & Cards</span>
-              <div class="flex items-center gap-3">
+            <div class="flex-1 w-full pb-1">
+              <span class="text-[10px] sm:text-xs font-bold text-slate-400 uppercase tracking-wider block mb-2 sm:mb-3">Characters & Cards</span>
+              <div class="flex items-center gap-2 flex-wrap">
                 ${(acc.items || []).map(itemName => {
                   const itemInfo = getItemInfo(itemName);
+                  const rarity = getRarityStyle(itemInfo.star);
                   return `
-                    <div class="img-exact flex-shrink-0 rounded-xl overflow-hidden border border-[#2b3258] flex flex-col items-center justify-center p-2 text-center relative group shadow-md" style="background: linear-gradient(135deg, ${itemInfo.color}, #0f172a)">
-                      ${itemInfo.img ? `<img src="${itemInfo.img}" alt="${itemName}" class="w-full h-full object-cover" />` : `<span class="text-white font-bold text-base group-hover:scale-105 transition">${itemName}</span>`}
-                      <span class="absolute bottom-2 text-[10px] text-white bg-black/60 px-2 py-0.5 rounded-full border border-white/10">${itemName}</span>
+                    <div class="img-compact flex-shrink-0 rounded-lg overflow-hidden border ${rarity.borderClass} flex flex-col items-center justify-center p-1 text-center relative group shadow-md" style="background: ${rarity.gradient}">
+                      ${itemInfo.img ? `<img src="${itemInfo.img}" alt="${itemName}" class="w-full h-full object-cover" />` : `<span class="text-white font-bold text-xs group-hover:scale-105 transition leading-tight">${itemName}</span>`}
+                      <span class="absolute bottom-1 text-[9px] text-white bg-black/65 px-1.5 py-0.5 rounded-full border border-white/10 max-w-[62px] truncate">${itemName}</span>
                     </div>
                   `;
                 }).join('')}
               </div>
             </div>
 
-            <div class="w-full md:w-64 flex flex-col justify-between border-t md:border-t-0 md:border-l border-[#2b3258] pt-4 md:pt-0 md:pl-6 gap-4 flex-shrink-0">
+            <div class="w-full md:w-56 flex flex-col justify-between border-t md:border-t-0 md:border-l border-[#2b3258] pt-3 md:pt-0 md:pl-5 gap-3 flex-shrink-0">
               <div class="flex items-center justify-between">
                 <div>
-                  <span class="text-xs text-slate-400 block">Account ID</span>
-                  <span class="text-lg font-bold text-white tracking-wide">${acc.id}</span>
+                  <span class="text-[10px] sm:text-xs text-slate-400 block">Account ID</span>
+                  <span class="text-base sm:text-lg font-bold text-white tracking-wide">${acc.id}</span>
                 </div>
               </div>
 
-              <div class="pt-2">
+              <div>
                 <button onclick="navigator.clipboard.writeText('${acc.id}'); alert('Account ID ${acc.id} copied!');" 
-                        class="w-full bg-[#1b203e] hover:bg-[#2b3258] text-slate-200 py-2.5 px-4 rounded-xl text-xs font-bold border border-[#2b3258] transition flex items-center justify-center gap-2">
-                  <svg class="w-4 h-4 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                        class="w-full bg-[#1b203e] hover:bg-[#2b3258] text-slate-200 py-2 px-3 rounded-lg text-xs font-bold border border-[#2b3258] transition flex items-center justify-center gap-1.5">
+                  <svg class="w-3.5 h-3.5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
                   Copy Account ID
                 </button>
               </div>
