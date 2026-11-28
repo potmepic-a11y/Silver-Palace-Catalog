@@ -105,7 +105,7 @@
   </main>
 
   <script>
-    const GOOGLE_SCRIPT_URL = "TEMPEL_URL_WEB_APP_KAMU_DI_SINI";
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz-VmbokM4jj8N6C9OGgVC6JhwifkU7RJOxEn2qEoZLS4-S-6azlGvE4uUOykL-p1UE/exec";
 
     let ALL_ITEMS = [
       { name: 'Alf', color: '#581c87', img: '' },
@@ -120,17 +120,30 @@
     function initApp() {
       renderQuickFilters();
       renderActiveFilterBar();
-      applyFilters();
+      renderLoadingState();
 
-      if (GOOGLE_SCRIPT_URL && !GOOGLE_SCRIPT_URL.includes("TEMPEL_URL_WEB_APP")) {
+      if (GOOGLE_SCRIPT_URL) {
         fetchDataFromSheet();
         setInterval(fetchDataFromSheet, 60000);
       }
     }
 
+    function renderLoadingState() {
+      const listContainer = document.getElementById('account-list');
+      if (!listContainer) return;
+      listContainer.innerHTML = `
+        <div class="bg-[#111428] border border-[#2b3258] rounded-2xl p-10 text-center text-slate-400">
+          <p class="text-sm font-semibold text-slate-300">Loading accounts from Google Sheet...</p>
+        </div>
+      `;
+    }
+
     async function fetchDataFromSheet() {
       try {
-        const response = await fetch(GOOGLE_SCRIPT_URL);
+        const response = await fetch(GOOGLE_SCRIPT_URL, { cache: 'no-store' });
+        if (!response.ok) {
+          throw new Error("HTTP " + response.status);
+        }
         const data = await response.json();
 
         if (data && Array.isArray(data.items) && data.items.length > 0) {
@@ -146,13 +159,23 @@
           accountsData = data.accounts;
         } else if (Array.isArray(data)) {
           accountsData = data;
+        } else {
+          accountsData = [];
         }
 
         renderQuickFilters();
         renderActiveFilterBar();
         applyFilters();
       } catch (err) {
-        console.log("Sheet fetch fallback active:", err);
+        const listContainer = document.getElementById('account-list');
+        if (listContainer) {
+          listContainer.innerHTML = `
+            <div class="bg-[#111428] border border-red-500/40 rounded-2xl p-6 text-center text-red-300">
+              <p class="text-sm font-bold">Gagal memuat data dari Google Sheet</p>
+              <p class="text-xs text-red-200/80 mt-1">${err && err.message ? err.message : 'Network / fetch error'}</p>
+            </div>
+          `;
+        }
       }
     }
 
