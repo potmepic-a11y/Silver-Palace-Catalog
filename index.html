@@ -60,7 +60,7 @@
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path></svg>
           </div>
           <div>
-            <h2 class="text-base sm:text-lg font-bold text-white">Quick Filter Roster & Cards</h2>
+            <h2 class="text-base sm:text-lg font-bold text-white">Quick Filter Characters</h2>
             <p class="text-xs text-slate-400">Select characters to filter available accounts</p>
           </div>
         </div>
@@ -74,7 +74,7 @@
         </div>
       </div>
 
-      <!-- FILTER ROSTER CONTAINER (WRAP TANPA SCROLL HORIZONTAL) -->
+      <!-- FILTER ROSTER CONTAINER -->
       <div id="quick-filter-container" class="flex flex-wrap gap-1.5 pt-1">
       </div>
     </div>
@@ -99,6 +99,24 @@
     <div id="account-list" class="space-y-4">
     </div>
 
+    <!-- PAGINATION CONTROLS -->
+    <div id="pagination-container" class="hidden flex items-center justify-between bg-[#111428] border border-[#2b3258] rounded-xl px-4 py-3 shadow-lg">
+      <div class="text-xs text-slate-400">
+        Showing <span id="page-info-start" class="font-bold text-slate-200">0</span> - <span id="page-info-end" class="font-bold text-slate-200">0</span> of <span id="page-info-total" class="font-bold text-slate-200">0</span> accounts
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="prev-page-btn" onclick="changePage(-1)" class="text-xs bg-[#1b203e] hover:bg-[#2b3258] disabled:opacity-40 disabled:hover:bg-[#1b203e] text-slate-200 px-3 py-1.5 rounded-lg border border-[#2b3258] transition font-semibold">
+          ← Previous
+        </button>
+        <span id="page-number-display" class="text-xs font-bold text-purple-300 bg-[#1b203e] px-3 py-1.5 rounded-lg border border-[#2b3258]">
+          Page 1 / 1
+        </span>
+        <button id="next-page-btn" onclick="changePage(1)" class="text-xs bg-[#1b203e] hover:bg-[#2b3258] disabled:opacity-40 disabled:hover:bg-[#1b203e] text-slate-200 px-3 py-1.5 rounded-lg border border-[#2b3258] transition font-semibold">
+          Next →
+        </button>
+      </div>
+    </div>
+
   </main>
 
   <script>
@@ -113,6 +131,10 @@
 
     let accountsData = [];
     let selectedFilters = {};
+
+    // PAGINATION SETTINGS
+    const ITEMS_PER_PAGE = 5;
+    let currentPage = 1;
 
     function initApp() {
       renderQuickFilters();
@@ -249,6 +271,7 @@
       } else {
         selectedFilters[itemName] = 1;
       }
+      currentPage = 1;
       renderQuickFilters();
       renderActiveFilterBar();
       applyFilters();
@@ -256,6 +279,7 @@
 
     function removeFilter(itemName) {
       delete selectedFilters[itemName];
+      currentPage = 1;
       renderQuickFilters();
       renderActiveFilterBar();
       applyFilters();
@@ -263,6 +287,7 @@
 
     function clearAllFilters() {
       selectedFilters = {};
+      currentPage = 1;
       renderQuickFilters();
       renderActiveFilterBar();
       applyFilters();
@@ -304,6 +329,7 @@
 
     function applyFilters() {
       const listContainer = document.getElementById('account-list');
+      const paginationContainer = document.getElementById('pagination-container');
       if (!listContainer) return;
 
       const filterEntries = Object.entries(selectedFilters);
@@ -331,10 +357,23 @@
             <p class="text-xs text-slate-500 mt-1">Try clearing some filters to see more results.</p>
           </div>
         `;
+        if (paginationContainer) paginationContainer.classList.add('hidden');
         return;
       }
 
-      listContainer.innerHTML = filteredAccounts.map(acc => {
+      // CALCULATE PAGINATION
+      const totalItems = filteredAccounts.length;
+      const totalPages = Math.ceil(totalItems / ITEMS_PER_PAGE);
+
+      if (currentPage > totalPages) currentPage = totalPages;
+      if (currentPage < 1) currentPage = 1;
+
+      const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
+      const endIndex = Math.min(startIndex + ITEMS_PER_PAGE, totalItems);
+      const paginatedAccounts = filteredAccounts.slice(startIndex, endIndex);
+
+      // RENDER ACCOUNTS FOR CURRENT PAGE
+      listContainer.innerHTML = paginatedAccounts.map(acc => {
         return `
           <div class="bg-[#111428] border border-[#2b3258] rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4 sm:gap-6 hover:border-slate-600 transition">
             
@@ -362,10 +401,10 @@
               </div>
 
               <div>
-                <button onclick="navigator.clipboard.writeText('${acc.id}'); alert('Account ID ${acc.id} copied!');" 
+                <button onclick="copyAccountId(this, '${acc.id}')" 
                         class="w-full bg-[#1b203e] hover:bg-[#2b3258] text-slate-200 py-2 px-3 rounded-lg text-xs font-bold border border-[#2b3258] transition flex items-center justify-center gap-1.5">
-                  <svg class="w-3.5 h-3.5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
-                  Copy Account ID
+                  <svg class="w-3.5 h-3.5 text-purple-400 copy-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                  <span class="btn-label">Copy Account ID</span>
                 </button>
               </div>
             </div>
@@ -373,6 +412,47 @@
           </div>
         `;
       }).join('');
+
+      // UPDATE PAGINATION CONTROLS DISPLAY
+      if (paginationContainer) {
+        if (totalItems > ITEMS_PER_PAGE) {
+          paginationContainer.classList.remove('hidden');
+          document.getElementById('page-info-start').textContent = startIndex + 1;
+          document.getElementById('page-info-end').textContent = endIndex;
+          document.getElementById('page-info-total').textContent = totalItems;
+          document.getElementById('page-number-display').textContent = `Page ${currentPage} / ${totalPages}`;
+
+          document.getElementById('prev-page-btn').disabled = currentPage === 1;
+          document.getElementById('next-page-btn').disabled = currentPage === totalPages;
+        } else {
+          paginationContainer.classList.add('hidden');
+        }
+      }
+    }
+
+    function changePage(direction) {
+      currentPage += direction;
+      applyFilters();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function copyAccountId(btn, accId) {
+      navigator.clipboard.writeText(accId);
+      const label = btn.querySelector('.btn-label');
+      const icon = btn.querySelector('.copy-icon');
+      
+      const originalText = label ? label.textContent : 'Copy Account ID';
+      btn.classList.add('bg-emerald-950/80', 'text-emerald-400', 'border-emerald-500/50');
+      btn.classList.remove('bg-[#1b203e]', 'text-slate-200');
+      if (label) label.textContent = 'Copied!';
+      if (icon) icon.classList.add('text-emerald-400');
+
+      setTimeout(() => {
+        btn.classList.remove('bg-emerald-950/80', 'text-emerald-400', 'border-emerald-500/50');
+        btn.classList.add('bg-[#1b203e]', 'text-slate-200');
+        if (label) label.textContent = originalText;
+        if (icon) icon.classList.remove('text-emerald-400');
+      }, 1500);
     }
 
     initApp();
