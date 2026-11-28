@@ -105,33 +105,24 @@
   </main>
 
   <script>
-    const GOOGLE_SCRIPT_URL = "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL";
+    const GOOGLE_SCRIPT_URL = "TEMPEL_URL_WEB_APP_KAMU_DI_SINI";
 
-    const ALL_ITEMS = [
-      { name: 'Tushan', color: '#581c87', img: '' },
-      { name: 'Ruby', color: '#991b1b', img: '' },
-      { name: 'Flower', color: '#1e3a8a', img: '' },
-      { name: 'Starborn', color: '#172554', img: '' },
-      { name: 'Aether', color: '#064e3b', img: '' },
-      { name: 'Shadow', color: '#312e81', img: '' }
+    let ALL_ITEMS = [
+      { name: 'Alf', color: '#581c87', img: '' },
+      { name: 'Argos', color: '#991b1b', img: '' },
+      { name: 'Bentham', color: '#1e3a8a', img: '' },
+      { name: 'Cinderella', color: '#064e3b', img: '' }
     ];
 
-    let accountsData = [
-      { id: 'ACC-101', items: ['Tushan', 'Tushan', 'Ruby'], status: 'Available' },
-      { id: 'ACC-102', items: ['Ruby', 'Ruby', 'Ruby', 'Flower', 'Flower'], status: 'Available' },
-      { id: 'ACC-103', items: ['Starborn', 'Starborn', 'Aether', 'Aether'], status: 'Available' },
-      { id: 'ACC-104', items: ['Tushan', 'Flower', 'Shadow'], status: 'Sold' },
-      { id: 'ACC-105', items: ['Aether', 'Shadow', 'Ruby'], status: 'Available' }
-    ];
-
+    let accountsData = [];
     let selectedFilters = {};
 
     function initApp() {
       renderQuickFilters();
       renderActiveFilterBar();
       applyFilters();
-      
-      if (GOOGLE_SCRIPT_URL && GOOGLE_SCRIPT_URL !== "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL") {
+
+      if (GOOGLE_SCRIPT_URL && !GOOGLE_SCRIPT_URL.includes("TEMPEL_URL_WEB_APP")) {
         fetchDataFromSheet();
         setInterval(fetchDataFromSheet, 60000);
       }
@@ -141,13 +132,33 @@
       try {
         const response = await fetch(GOOGLE_SCRIPT_URL);
         const data = await response.json();
-        if (Array.isArray(data) && data.length > 0) {
-          accountsData = data;
-          applyFilters();
+
+        if (data && Array.isArray(data.items) && data.items.length > 0) {
+          const palette = ['#581c87', '#991b1b', '#1e3a8a', '#172554', '#064e3b', '#312e81'];
+          ALL_ITEMS = data.items.map((it, idx) => ({
+            name: it.name,
+            img: it.img || '',
+            color: palette[idx % palette.length]
+          }));
         }
+
+        if (data && Array.isArray(data.accounts)) {
+          accountsData = data.accounts;
+        } else if (Array.isArray(data)) {
+          accountsData = data;
+        }
+
+        renderQuickFilters();
+        renderActiveFilterBar();
+        applyFilters();
       } catch (err) {
-        console.log("Sheet fetch fallback active.");
+        console.log("Sheet fetch fallback active:", err);
       }
+    }
+
+    function getItemInfo(name) {
+      const found = ALL_ITEMS.find(i => i.name.toLowerCase() === String(name).toLowerCase());
+      return found || { name: name, color: '#3b82f6', img: '' };
     }
 
     function renderQuickFilters() {
@@ -160,7 +171,7 @@
                class="relative flex-shrink-0 cursor-pointer rounded-2xl overflow-hidden border-2 transition-all duration-200 select-none group ${isSelected ? 'border-purple-500 ring-2 ring-purple-500/50 scale-[1.02]' : 'border-[#2b3258] hover:border-slate-500'}">
             
             <div class="img-exact flex flex-col items-center justify-center p-3 text-center relative" style="background: linear-gradient(135deg, ${item.color}, #0f172a)">
-              ${item.img ? `<img src="${item.img}" class="w-full h-full object-cover rounded-xl" />` : `<span class="text-white font-bold text-xl drop-shadow-md">${item.name}</span>`}
+              ${item.img ? `<img src="${item.img}" alt="${item.name}" class="w-full h-full object-cover rounded-xl" />` : `<span class="text-white font-bold text-xl drop-shadow-md">${item.name}</span>`}
               
               ${isSelected ? `
                 <div class="absolute top-2 right-2 bg-white text-purple-900 rounded-full p-1 shadow-lg">
@@ -227,12 +238,12 @@
 
       bar.classList.remove('hidden');
       container.innerHTML = keys.map(name => {
-        const itemInfo = ALL_ITEMS.find(i => i.name === name) || { color: '#3b82f6' };
+        const itemInfo = getItemInfo(name);
         const count = selectedFilters[name];
         return `
           <div class="flex items-center gap-3 bg-[#1b203e] border border-purple-500/40 rounded-xl p-2 pr-4 shadow-md">
             <div class="img-half rounded-lg flex flex-col items-center justify-center font-bold text-white text-xs text-center p-1 border border-white/10 overflow-hidden" style="background: linear-gradient(135deg, ${itemInfo.color}, #0f172a)">
-              ${itemInfo.img ? `<img src="${itemInfo.img}" class="w-full h-full object-cover rounded-md" />` : `<span>${name}</span>`}
+              ${itemInfo.img ? `<img src="${itemInfo.img}" alt="${name}" class="w-full h-full object-cover rounded-md" />` : `<span>${name}</span>`}
             </div>
             <div class="flex items-center gap-2">
               <span class="text-sm font-semibold text-white">${name}</span>
@@ -253,11 +264,12 @@
       const filterEntries = Object.entries(selectedFilters);
 
       const filteredAccounts = accountsData.filter(acc => {
-        if (acc.status === 'Sold') return false;
+        const statusText = String(acc.status || '').toLowerCase();
+        if (statusText.includes('sold')) return false;
         if (filterEntries.length === 0) return true;
 
         const accCounts = {};
-        acc.items.forEach(it => {
+        (acc.items || []).forEach(it => {
           accCounts[it] = (accCounts[it] || 0) + 1;
         });
 
@@ -284,12 +296,12 @@
             <div class="flex-1 w-full overflow-x-auto custom-scrollbar pb-2">
               <span class="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-3">Characters & Cards</span>
               <div class="flex items-center gap-3">
-                ${acc.items.map(itemName => {
-                  const itemInfo = ALL_ITEMS.find(i => i.name === itemName) || { color: '#3b82f6' };
+                ${(acc.items || []).map(itemName => {
+                  const itemInfo = getItemInfo(itemName);
                   return `
                     <div class="img-exact flex-shrink-0 rounded-xl overflow-hidden border border-[#2b3258] flex flex-col items-center justify-center p-2 text-center relative group shadow-md" style="background: linear-gradient(135deg, ${itemInfo.color}, #0f172a)">
-                      <span class="text-white font-bold text-base group-hover:scale-105 transition">${itemName}</span>
-                      <span class="absolute bottom-2 text-[10px] text-slate-300 bg-black/40 px-2 py-0.5 rounded-full border border-white/10">${itemName}</span>
+                      ${itemInfo.img ? `<img src="${itemInfo.img}" alt="${itemName}" class="w-full h-full object-cover" />` : `<span class="text-white font-bold text-base group-hover:scale-105 transition">${itemName}</span>`}
+                      <span class="absolute bottom-2 text-[10px] text-white bg-black/60 px-2 py-0.5 rounded-full border border-white/10">${itemName}</span>
                     </div>
                   `;
                 }).join('')}
