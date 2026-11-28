@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Silver Palace - Live Account Inventory</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background-color: #0b0d17;
+      color: #e2e8f0;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      height: 6px;
+      width: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #111428;
+      border-radius: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #2b3258;
+      border-radius: 4px;
+    }
+    .img-exact {
+      width: 147px !important;
+      height: 193px !important;
+      object-fit: cover;
+    }
+    .img-half {
+      width: 73.5px !important;
+      height: 96.5px !important;
+      object-fit: cover;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col pb-12">
+
+  <!-- HEADER -->
+  <header class="bg-[#111428] border-b border-[#2b3258] py-5 px-6 shadow-lg">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-3 h-3 rounded-full bg-emerald-400 animate-pulse"></div>
+        <h1 class="text-2xl font-bold tracking-wider text-white uppercase">LIVE ACCOUNT INVENTORY</h1>
+      </div>
+      <div class="flex items-center gap-3 text-sm text-slate-400">
+        <span id="sync-status" class="flex items-center gap-2 bg-[#1b203e] px-3 py-1.5 rounded-lg border border-[#2b3258]">
+          <svg class="w-4 h-4 text-emerald-400 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+          Auto Sync (60s)
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto w-full px-4 sm:px-6 mt-6 flex-1 space-y-6">
+
+    <!-- QUICK FILTER BOX -->
+    <div class="bg-[#111428] border border-[#2b3258] rounded-2xl p-5 shadow-xl">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-3">
+          <div class="p-2 bg-[#1b203e] rounded-lg text-purple-400">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path></svg>
+          </div>
+          <div>
+            <h2 class="text-lg font-bold text-white">Quick Filter Roster & Cards</h2>
+            <p class="text-xs text-slate-400">Select characters to filter available accounts</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="selected-count-badge" class="hidden bg-purple-600/30 text-purple-300 border border-purple-500/50 text-xs font-semibold px-3 py-1 rounded-full">
+            0 Selected
+          </span>
+          <button onclick="clearAllFilters()" class="text-xs bg-[#1b203e] hover:bg-[#2b3258] text-slate-300 px-3 py-1.5 rounded-lg border border-[#2b3258] transition">
+            ✕ Clear All
+          </button>
+        </div>
+      </div>
+
+      <!-- FILTER CAROUSEL -->
+      <div id="quick-filter-container" class="flex gap-4 overflow-x-auto pb-4 custom-scrollbar pt-2">
+      </div>
+    </div>
+
+    <!-- ACTIVE FILTER BAR -->
+    <div id="active-filter-bar" class="hidden bg-[#111428] border border-[#2b3258] rounded-xl px-6 py-5 flex flex-wrap items-center justify-between gap-4 shadow-lg">
+      <div class="flex items-center gap-4 flex-wrap">
+        <span class="text-sm font-semibold text-slate-300 flex items-center gap-2">
+          <svg class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path></svg>
+          Active Filters:
+        </span>
+        <div id="active-tags-container" class="flex items-center gap-3 flex-wrap">
+        </div>
+      </div>
+      <button onclick="clearAllFilters()" class="text-sm bg-[#1b203e] hover:bg-[#2b3258] text-slate-200 px-4 py-2 rounded-lg border border-[#2b3258] transition flex items-center gap-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+        Clear Filter
+      </button>
+    </div>
+
+    <!-- CATALOG LIST -->
+    <div id="account-list" class="space-y-4">
+    </div>
+
+  </main>
+
+  <script>
+    const GOOGLE_SCRIPT_URL = "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL";
+
+    const ALL_ITEMS = [
+      { name: 'Tushan', color: '#581c87', img: '' },
+      { name: 'Ruby', color: '#991b1b', img: '' },
+      { name: 'Flower', color: '#1e3a8a', img: '' },
+      { name: 'Starborn', color: '#172554', img: '' },
+      { name: 'Aether', color: '#064e3b', img: '' },
+      { name: 'Shadow', color: '#312e81', img: '' }
+    ];
+
+    let accountsData = [
+      { id: 'ACC-101', items: ['Tushan', 'Tushan', 'Ruby'], status: 'Available' },
+      { id: 'ACC-102', items: ['Ruby', 'Ruby', 'Ruby', 'Flower', 'Flower'], status: 'Available' },
+      { id: 'ACC-103', items: ['Starborn', 'Starborn', 'Aether', 'Aether'], status: 'Available' },
+      { id: 'ACC-104', items: ['Tushan', 'Flower', 'Shadow'], status: 'Sold' },
+      { id: 'ACC-105', items: ['Aether', 'Shadow', 'Ruby'], status: 'Available' }
+    ];
+
+    let selectedFilters = {};
+
+    function initApp() {
+      renderQuickFilters();
+      renderActiveFilterBar();
+      applyFilters();
+      
+      if (GOOGLE_SCRIPT_URL && GOOGLE_SCRIPT_URL !== "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL") {
+        fetchDataFromSheet();
+        setInterval(fetchDataFromSheet, 60000);
+      }
+    }
+
+    async function fetchDataFromSheet() {
+      try {
+        const response = await fetch(GOOGLE_SCRIPT_URL);
+        const data = await response.json();
+        if (Array.isArray(data) && data.length > 0) {
+          accountsData = data;
+          applyFilters();
+        }
+      } catch (err) {
+        console.log("Sheet fetch fallback active.");
+      }
+    }
+
+    function renderQuickFilters() {
+      const container = document.getElementById('quick-filter-container');
+      if (!container) return;
+      container.innerHTML = ALL_ITEMS.map(item => {
+        const isSelected = !!selectedFilters[item.name];
+        return `
+          <div onclick="toggleQuickFilter('${item.name}')" 
+               class="relative flex-shrink-0 cursor-pointer rounded-2xl overflow-hidden border-2 transition-all duration-200 select-none group ${isSelected ? 'border-purple-500 ring-2 ring-purple-500/50 scale-[1.02]' : 'border-[#2b3258] hover:border-slate-500'}">
+            
+            <div class="img-exact flex flex-col items-center justify-center p-3 text-center relative" style="background: linear-gradient(135deg, ${item.color}, #0f172a)">
+              ${item.img ? `<img src="${item.img}" class="w-full h-full object-cover rounded-xl" />` : `<span class="text-white font-bold text-xl drop-shadow-md">${item.name}</span>`}
+              
+              ${isSelected ? `
+                <div class="absolute top-2 right-2 bg-white text-purple-900 rounded-full p-1 shadow-lg">
+                  <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>
+                </div>
+              ` : ''}
+            </div>
+
+            <div class="bg-[#111428]/90 py-1.5 px-2 text-center border-t border-[#2b3258]">
+              <span class="text-xs font-semibold text-slate-200 group-hover:text-purple-300 transition">${item.name}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const selectedKeys = Object.keys(selectedFilters);
+      const badge = document.getElementById('selected-count-badge');
+      if (badge) {
+        if (selectedKeys.length > 0) {
+          badge.classList.remove('hidden');
+          badge.innerText = `${selectedKeys.length} selected`;
+        } else {
+          badge.classList.add('hidden');
+        }
+      }
+    }
+
+    function toggleQuickFilter(itemName) {
+      if (selectedFilters[itemName]) {
+        selectedFilters[itemName]++;
+      } else {
+        selectedFilters[itemName] = 1;
+      }
+      renderQuickFilters();
+      renderActiveFilterBar();
+      applyFilters();
+    }
+
+    function removeFilter(itemName) {
+      delete selectedFilters[itemName];
+      renderQuickFilters();
+      renderActiveFilterBar();
+      applyFilters();
+    }
+
+    function clearAllFilters() {
+      selectedFilters = {};
+      renderQuickFilters();
+      renderActiveFilterBar();
+      applyFilters();
+    }
+
+    function renderActiveFilterBar() {
+      const bar = document.getElementById('active-filter-bar');
+      const container = document.getElementById('active-tags-container');
+      if (!bar || !container) return;
+
+      const keys = Object.keys(selectedFilters);
+
+      if (keys.length === 0) {
+        bar.classList.add('hidden');
+        return;
+      }
+
+      bar.classList.remove('hidden');
+      container.innerHTML = keys.map(name => {
+        const itemInfo = ALL_ITEMS.find(i => i.name === name) || { color: '#3b82f6' };
+        const count = selectedFilters[name];
+        return `
+          <div class="flex items-center gap-3 bg-[#1b203e] border border-purple-500/40 rounded-xl p-2 pr-4 shadow-md">
+            <div class="img-half rounded-lg flex flex-col items-center justify-center font-bold text-white text-xs text-center p-1 border border-white/10 overflow-hidden" style="background: linear-gradient(135deg, ${itemInfo.color}, #0f172a)">
+              ${itemInfo.img ? `<img src="${itemInfo.img}" class="w-full h-full object-cover rounded-md" />` : `<span>${name}</span>`}
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-semibold text-white">${name}</span>
+              <span class="text-xs bg-purple-900/80 text-purple-200 border border-purple-400/30 px-2 py-0.5 rounded-md font-bold">×${count}</span>
+            </div>
+            <button onclick="removeFilter('${name}')" class="text-slate-400 hover:text-red-400 transition ml-1 p-1">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function applyFilters() {
+      const listContainer = document.getElementById('account-list');
+      if (!listContainer) return;
+
+      const filterEntries = Object.entries(selectedFilters);
+
+      const filteredAccounts = accountsData.filter(acc => {
+        if (acc.status === 'Sold') return false;
+        if (filterEntries.length === 0) return true;
+
+        const accCounts = {};
+        acc.items.forEach(it => {
+          accCounts[it] = (accCounts[it] || 0) + 1;
+        });
+
+        return filterEntries.every(([itemName, requiredCount]) => {
+          return (accCounts[itemName] || 0) >= requiredCount;
+        });
+      });
+
+      if (filteredAccounts.length === 0) {
+        listContainer.innerHTML = `
+          <div class="bg-[#111428] border border-[#2b3258] rounded-2xl p-12 text-center text-slate-400">
+            <svg class="w-12 h-12 mx-auto mb-3 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 9.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            <p class="text-base font-semibold text-slate-300">No available accounts match your active filters.</p>
+            <p class="text-xs text-slate-500 mt-1">Try clearing some filters to see more results.</p>
+          </div>
+        `;
+        return;
+      }
+
+      listContainer.innerHTML = filteredAccounts.map(acc => {
+        return `
+          <div class="bg-[#111428] border border-[#2b3258] rounded-2xl p-5 shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6 hover:border-slate-600 transition">
+            
+            <div class="flex-1 w-full overflow-x-auto custom-scrollbar pb-2">
+              <span class="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-3">Characters & Cards</span>
+              <div class="flex items-center gap-3">
+                ${acc.items.map(itemName => {
+                  const itemInfo = ALL_ITEMS.find(i => i.name === itemName) || { color: '#3b82f6' };
+                  return `
+                    <div class="img-exact flex-shrink-0 rounded-xl overflow-hidden border border-[#2b3258] flex flex-col items-center justify-center p-2 text-center relative group shadow-md" style="background: linear-gradient(135deg, ${itemInfo.color}, #0f172a)">
+                      <span class="text-white font-bold text-base group-hover:scale-105 transition">${itemName}</span>
+                      <span class="absolute bottom-2 text-[10px] text-slate-300 bg-black/40 px-2 py-0.5 rounded-full border border-white/10">${itemName}</span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="w-full md:w-64 flex flex-col justify-between border-t md:border-t-0 md:border-l border-[#2b3258] pt-4 md:pt-0 md:pl-6 gap-4 flex-shrink-0">
+              <div class="flex items-center justify-between">
+                <div>
+                  <span class="text-xs text-slate-400 block">Account ID</span>
+                  <span class="text-lg font-bold text-white tracking-wide">${acc.id}</span>
+                </div>
+              </div>
+
+              <div class="pt-2">
+                <button onclick="navigator.clipboard.writeText('${acc.id}'); alert('Account ID ${acc.id} copied!');" 
+                        class="w-full bg-[#1b203e] hover:bg-[#2b3258] text-slate-200 py-2.5 px-4 rounded-xl text-xs font-bold border border-[#2b3258] transition flex items-center justify-center gap-2">
+                  <svg class="w-4 h-4 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                  Copy Account ID
+                </button>
+              </div>
+            </div>
+
+          </div>
+        `;
+      }).join('');
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
