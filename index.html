@@ -168,7 +168,7 @@
           <span id="selected-count-badge" class="hidden bg-purple-600/30 text-purple-300 border border-purple-500/50 text-xs font-semibold px-2.5 py-1 rounded-full">
             0 Selected
           </span>
-          <button onclick="clearAllFilters()" class="text-xs bg-[#1b203e] hover:bg-[#2b3258] text-slate-300 px-3 py-1.5 rounded-lg border border-[#2b3258] transition">
+          <button onclick="clearAllFilters()" class="text-xs bg-[#1b203e] hover:bg-[#2b3258] text-slate-300 px-3 py-1.5 rounded-lg border border-[#2b3258] transition whitespace-nowrap shrink-0">
             ✕ Clear All
           </button>
         </div>
@@ -362,7 +362,7 @@
         const rarity = getRarityStyle(item.star);
         return `
           <div onclick="toggleQuickFilter('${item.name}')" 
-               class="w-24 sm:w-28 flex-shrink-0 cursor-pointer rounded-xl overflow-hidden border transition-all duration-200 select-none group flex flex-col ${isSelected ? 'border-purple-400 ring-2 ring-purple-500/50 scale-[1.02]' : `${rarity.borderClass} hover:border-white/50`}">
+               class="w-[calc((100%-12px)/3)] sm:w-28 flex-shrink-0 cursor-pointer rounded-xl overflow-hidden border transition-all duration-200 select-none group flex flex-col ${isSelected ? 'border-purple-400 ring-2 ring-purple-500/50 scale-[1.02]' : `${rarity.borderClass} hover:border-white/50`}">
             
             <div class="img-compact w-full flex items-center justify-center p-0 text-center relative overflow-hidden" style="background: ${rarity.gradient}">
               ${item.img
