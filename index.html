@@ -27,14 +27,26 @@
       border-radius: 4px;
     }
     .img-compact {
-      width: 64px !important;
-      height: 84px !important;
+      width: 100%;
+      aspect-ratio: 1 / 1;
       object-fit: cover;
+      object-position: center 15%;
     }
     .img-half {
-      width: 52px !important;
-      height: 68px !important;
+      width: 56px;
+      height: 56px;
+      min-width: 56px;
+      min-height: 56px;
       object-fit: cover;
+      object-position: center 15%;
+    }
+    .acc-item-img {
+      width: 72px;
+      height: 72px;
+      min-width: 72px;
+      min-height: 72px;
+      object-fit: cover;
+      object-position: center 15%;
     }
 
     /* NIGHT SAKURA HEADER */
@@ -334,28 +346,39 @@
       };
     }
 
+    function getSortPriority(name) {
+      const lower = String(name || '').trim().toLowerCase();
+      if (lower === 'female mc') return 0;
+      if (lower === 'male mc') return 1;
+      return 2;
+    }
+
     function renderQuickFilters() {
       const container = document.getElementById('quick-filter-container');
       if (!container) return;
-      container.innerHTML = ALL_ITEMS.map(item => {
+      const sortedItems = [...ALL_ITEMS].sort((a, b) => getSortPriority(a.name) - getSortPriority(b.name));
+      container.innerHTML = sortedItems.map(item => {
         const isSelected = !!selectedFilters[item.name];
         const rarity = getRarityStyle(item.star);
         return `
           <div onclick="toggleQuickFilter('${item.name}')" 
-               class="relative flex-shrink-0 cursor-pointer rounded-xl overflow-hidden border transition-all duration-200 select-none group ${isSelected ? 'border-purple-400 ring-2 ring-purple-500/50 scale-[1.02]' : `${rarity.borderClass} hover:border-white/50`}">
+               class="w-24 sm:w-28 flex-shrink-0 cursor-pointer rounded-xl overflow-hidden border transition-all duration-200 select-none group flex flex-col ${isSelected ? 'border-purple-400 ring-2 ring-purple-500/50 scale-[1.02]' : `${rarity.borderClass} hover:border-white/50`}">
             
-            <div class="img-compact w-full flex flex-col items-center justify-center p-0 text-center relative overflow-hidden" style="background: ${rarity.gradient}">
-              ${item.img ? `<img src="${item.img}" alt="${item.name}" class="w-full h-full object-cover block" />` : `<span class="text-white font-bold text-xs leading-tight drop-shadow-md px-1">${item.name}</span>`}
+            <div class="img-compact w-full flex items-center justify-center p-0 text-center relative overflow-hidden" style="background: ${rarity.gradient}">
+              ${item.img
+                ? `<img src="${item.img}" alt="${item.name}" class="w-full h-full object-cover object-top block" />`
+                : `<span class="text-white font-bold text-xs leading-tight drop-shadow-md px-1">${item.name}</span>`
+              }
               
               ${isSelected ? `
                 <div class="absolute top-1 right-1 bg-white text-purple-900 rounded-full p-0.5 shadow-md z-10">
-                  <svg class="w-2.5 h-2.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>
+                  <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>
                 </div>
               ` : ''}
             </div>
 
-            <div class="bg-[#111428]/95 py-1 px-1 text-center border-t border-[#2b3258]">
-              <span class="text-[10px] font-semibold text-slate-200 group-hover:text-purple-300 transition truncate block max-w-[60px] mx-auto">${item.name}</span>
+            <div class="bg-[#111428]/95 py-1.5 px-1.5 text-center border-t border-[#2b3258]">
+              <span class="text-[11px] font-semibold text-slate-200 group-hover:text-purple-300 transition truncate block">${item.name}</span>
             </div>
           </div>
         `;
@@ -491,9 +514,12 @@
                   const itemInfo = getItemInfo(itemName);
                   const rarity = getRarityStyle(itemInfo.star);
                   return `
-                    <div class="img-compact flex-shrink-0 rounded-lg overflow-hidden border ${rarity.borderClass} flex flex-col items-center justify-center p-0 text-center relative group shadow-md" style="background: ${rarity.gradient}">
-                      ${itemInfo.img ? `<img src="${itemInfo.img}" alt="${itemName}" class="w-full h-full object-cover block" />` : `<span class="text-white font-bold text-xs group-hover:scale-105 transition leading-tight px-1">${itemName}</span>`}
-                      <span class="absolute bottom-1 text-[9px] text-white bg-black/65 px-1.5 py-0.5 rounded-full border border-white/10 max-w-[58px] truncate">${itemName}</span>
+                    <div class="acc-item-img flex-shrink-0 rounded-lg overflow-hidden border ${rarity.borderClass} flex items-center justify-center p-0 text-center relative group shadow-md" style="background: ${rarity.gradient}">
+                      ${itemInfo.img
+                        ? `<img src="${itemInfo.img}" alt="${itemName}" class="w-full h-full object-cover object-top block" />`
+                        : `<span class="text-white font-bold text-xs group-hover:scale-105 transition leading-tight px-1">${itemName}</span>`
+                      }
+                      <span class="absolute bottom-1 text-[9px] text-white bg-black/65 px-1.5 py-0.5 rounded-full border border-white/10 max-w-[64px] truncate">${itemName}</span>
                     </div>
                   `;
                 }).join('')}
