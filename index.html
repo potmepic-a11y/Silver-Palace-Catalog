@@ -49,6 +49,54 @@
       object-position: center 15%;
     }
 
+    /* COUNTER CONTROLS ON SELECTED FILTER CARD (NON-BOLD & GREEN) */
+    .filter-counter-bar {
+      position: absolute;
+      inset-x: 6px;
+      bottom: 6px;
+      z-index: 15;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      padding: 2.5px 5px;
+      border-radius: 8px;
+      background: rgba(17, 20, 40, 0.92);
+      border: 1.5px solid #a855f7;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(4px);
+    }
+    .filter-step-btn {
+      width: 24px;
+      height: 22px;
+      border-radius: 5px;
+      background: #1b203e;
+      color: #34d399;
+      border: 1px solid #3b4268;
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .filter-step-btn:hover {
+      background: #8b5cf6;
+      color: #ffffff;
+      border-color: #c084fc;
+      transform: scale(1.05);
+    }
+    .filter-count-pill {
+      font-size: 12px;
+      font-weight: 500;
+      color: #34d399;
+      padding: 0 2px;
+      line-height: 1;
+      letter-spacing: -0.5px;
+    }
+
     /* NIGHT SAKURA HEADER */
     .night-sakura-header {
       position: relative;
@@ -113,7 +161,6 @@
 
   <!-- HEADER -->
   <header class="night-sakura-header py-3.5 sm:py-4 px-4 sm:px-6">
-    <!-- Subtle Night Moon & Branch Silhouette -->
     <svg class="pointer-events-none select-none absolute right-4 sm:right-12 top-1/2 -translate-y-1/2 h-20 sm:h-24 w-auto opacity-35" viewBox="0 0 260 110" fill="none" aria-hidden="true">
       <circle cx="195" cy="48" r="26" fill="url(#moonGrad)" />
       <path d="M95 14C135 20 172 34 218 66" stroke="#c4b5fd" stroke-width="2" stroke-linecap="round" opacity="0.55" />
@@ -129,7 +176,6 @@
       </defs>
     </svg>
 
-    <!-- Falling Sakura Petals -->
     <div id="sakura-layer" class="pointer-events-none select-none absolute inset-0 overflow-hidden" aria-hidden="true"></div>
 
     <div class="relative z-10 max-w-7xl mx-auto flex items-center justify-between gap-3">
@@ -161,7 +207,7 @@
           </div>
           <div>
             <h2 class="text-base sm:text-lg font-bold text-white">Quick Filter Characters</h2>
-            <p class="text-xs text-slate-400">Select characters to filter available accounts</p>
+            <p class="text-xs text-slate-400">Select characters or adjust dupe count (- / +) to filter accounts</p>
           </div>
         </div>
         <div class="flex items-center gap-2">
@@ -174,7 +220,6 @@
         </div>
       </div>
 
-      <!-- FILTER ROSTER CONTAINER -->
       <div id="quick-filter-container" class="flex flex-wrap gap-1.5 pt-1">
       </div>
     </div>
@@ -193,6 +238,16 @@
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
         Clear Filter
       </button>
+    </div>
+
+    <!-- ACCOUNT LIST SECTION HEADER -->
+    <div class="flex items-center pt-2">
+      <div class="flex items-center gap-2.5">
+        <div class="p-1.5 bg-[#1b203e] rounded-md text-purple-400 border border-[#2b3258]">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path></svg>
+        </div>
+        <h3 class="text-base sm:text-lg font-bold text-white tracking-wide">Available Account List</h3>
+      </div>
     </div>
 
     <!-- CATALOG LIST -->
@@ -232,9 +287,17 @@
     let accountsData = [];
     let selectedFilters = {};
 
-    // PAGINATION SETTINGS
     const ITEMS_PER_PAGE = 5;
     let currentPage = 1;
+
+    function escapeAttr(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
 
     function initSakuraPetals() {
       const layer = document.getElementById('sakura-layer');
@@ -358,27 +421,40 @@
       if (!container) return;
       const sortedItems = [...ALL_ITEMS].sort((a, b) => getSortPriority(a.name) - getSortPriority(b.name));
       container.innerHTML = sortedItems.map(item => {
-        const isSelected = !!selectedFilters[item.name];
+        const count = selectedFilters[item.name] || 0;
+        const isSelected = count > 0;
         const rarity = getRarityStyle(item.star);
+        const safeName = escapeAttr(item.name);
+        const safeImg = escapeAttr(item.img);
+
         return `
-          <div onclick="toggleQuickFilter('${item.name}')" 
+          <div data-char-name="${safeName}"
+               onclick="toggleQuickFilter(this.dataset.charName)" 
                class="w-[calc((100%-12px)/3)] sm:w-28 flex-shrink-0 cursor-pointer rounded-xl overflow-hidden border transition-all duration-200 select-none group flex flex-col ${isSelected ? 'border-purple-400 ring-2 ring-purple-500/50 scale-[1.02]' : `${rarity.borderClass} hover:border-white/50`}">
             
             <div class="img-compact w-full flex items-center justify-center p-0 text-center relative overflow-hidden" style="background: ${rarity.gradient}">
               ${item.img
-                ? `<img src="${item.img}" alt="${item.name}" class="w-full h-full object-cover object-top block" />`
-                : `<span class="text-white font-bold text-xs leading-tight drop-shadow-md px-1">${item.name}</span>`
+                ? `<img src="${safeImg}" alt="${safeName}" class="w-full h-full object-cover object-top block" />`
+                : `<span class="text-white font-bold text-xs leading-tight drop-shadow-md px-1">${safeName}</span>`
               }
               
               ${isSelected ? `
-                <div class="absolute top-1 right-1 bg-white text-purple-900 rounded-full p-0.5 shadow-md z-10">
-                  <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>
+                <div class="filter-counter-bar" onclick="event.stopPropagation()">
+                  <button type="button"
+                          aria-label="Decrease ${safeName} count"
+                          onclick="event.stopPropagation(); adjustFilterCount(this.closest('[data-char-name]').dataset.charName, -1)"
+                          class="filter-step-btn">-</button>
+                  <span class="filter-count-pill">x${count}</span>
+                  <button type="button"
+                          aria-label="Increase ${safeName} count"
+                          onclick="event.stopPropagation(); adjustFilterCount(this.closest('[data-char-name]').dataset.charName, 1)"
+                          class="filter-step-btn">+</button>
                 </div>
               ` : ''}
             </div>
 
             <div class="bg-[#111428]/95 py-1.5 px-1.5 text-center border-t border-[#2b3258]">
-              <span class="text-[11px] font-semibold text-slate-200 group-hover:text-purple-300 transition truncate block">${item.name}</span>
+              <span class="text-[11px] font-semibold text-slate-200 group-hover:text-purple-300 transition truncate block">${safeName}</span>
             </div>
           </div>
         `;
@@ -396,16 +472,33 @@
       }
     }
 
-    function toggleQuickFilter(itemName) {
-      if (selectedFilters[itemName]) {
-        selectedFilters[itemName]++;
+    function adjustFilterCount(itemName, delta) {
+      if (!itemName) return;
+      const current = selectedFilters[itemName] || 0;
+      const next = current + delta;
+
+      if (next <= 0) {
+        delete selectedFilters[itemName];
       } else {
-        selectedFilters[itemName] = 1;
+        selectedFilters[itemName] = next;
       }
+
       currentPage = 1;
       renderQuickFilters();
       renderActiveFilterBar();
       applyFilters();
+    }
+
+    function toggleQuickFilter(itemName) {
+      if (!selectedFilters[itemName]) {
+        selectedFilters[itemName] = 1;
+        currentPage = 1;
+        renderQuickFilters();
+        renderActiveFilterBar();
+        applyFilters();
+      } else {
+        adjustFilterCount(itemName, 1);
+      }
     }
 
     function removeFilter(itemName) {
@@ -441,16 +534,20 @@
         const itemInfo = getItemInfo(name);
         const rarity = getRarityStyle(itemInfo.star);
         const count = selectedFilters[name];
+        const safeName = escapeAttr(name);
+        const safeImg = escapeAttr(itemInfo.img);
         return `
-          <div class="flex items-center gap-2 bg-[#1b203e] border border-purple-500/40 rounded-lg p-1.5 pr-3 shadow-md">
+          <div data-active-char="${safeName}" class="flex items-center gap-2 bg-[#1b203e] border border-purple-500/40 rounded-lg p-1.5 pr-2.5 shadow-md">
             <div class="img-half rounded-md flex flex-col items-center justify-center font-bold text-white text-[10px] text-center p-0 border border-white/10 overflow-hidden" style="background: ${rarity.gradient}">
-              ${itemInfo.img ? `<img src="${itemInfo.img}" alt="${name}" class="w-full h-full object-cover block" />` : `<span class="px-0.5">${name}</span>`}
+              ${itemInfo.img ? `<img src="${safeImg}" alt="${safeName}" class="w-full h-full object-cover block" />` : `<span class="px-0.5">${safeName}</span>`}
             </div>
-            <div class="flex items-center gap-1.5">
-              <span class="text-xs font-semibold text-white">${name}</span>
+            <div class="flex items-center gap-1">
+              <span class="text-xs font-semibold text-white">${safeName}</span>
+              <button type="button" onclick="adjustFilterCount(this.closest('[data-active-char]').dataset.activeChar, -1)" class="w-5 h-5 rounded bg-[#111428] hover:bg-purple-700 text-slate-200 text-xs font-bold flex items-center justify-center border border-[#2b3258] transition">-</button>
               <span class="text-[10px] bg-purple-900/80 text-purple-200 border border-purple-400/30 px-1.5 py-0.5 rounded font-bold">×${count}</span>
+              <button type="button" onclick="adjustFilterCount(this.closest('[data-active-char]').dataset.activeChar, 1)" class="w-5 h-5 rounded bg-[#111428] hover:bg-purple-700 text-slate-200 text-xs font-bold flex items-center justify-center border border-[#2b3258] transition">+</button>
             </div>
-            <button onclick="removeFilter('${name}')" class="text-slate-400 hover:text-red-400 transition ml-0.5 p-0.5">
+            <button type="button" onclick="removeFilter(this.closest('[data-active-char]').dataset.activeChar)" class="text-slate-400 hover:text-red-400 transition ml-0.5 p-0.5">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
             </button>
           </div>
@@ -492,7 +589,6 @@
         return;
       }
 
-      // CALCULATE PAGINATION
       const totalItems = filteredAccounts.length;
       const totalPages = Math.ceil(totalItems / ITEMS_PER_PAGE);
 
@@ -503,8 +599,8 @@
       const endIndex = Math.min(startIndex + ITEMS_PER_PAGE, totalItems);
       const paginatedAccounts = filteredAccounts.slice(startIndex, endIndex);
 
-      // RENDER ACCOUNTS FOR CURRENT PAGE
       listContainer.innerHTML = paginatedAccounts.map(acc => {
+        const safeAccId = escapeAttr(acc.id);
         return `
           <div class="bg-[#111428] border border-[#2b3258] rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4 sm:gap-6 hover:border-slate-600 transition">
             
@@ -513,13 +609,15 @@
                 ${(acc.items || []).map(itemName => {
                   const itemInfo = getItemInfo(itemName);
                   const rarity = getRarityStyle(itemInfo.star);
+                  const safeItemName = escapeAttr(itemName);
+                  const safeImg = escapeAttr(itemInfo.img);
                   return `
                     <div class="acc-item-img flex-shrink-0 rounded-lg overflow-hidden border ${rarity.borderClass} flex items-center justify-center p-0 text-center relative group shadow-md" style="background: ${rarity.gradient}">
                       ${itemInfo.img
-                        ? `<img src="${itemInfo.img}" alt="${itemName}" class="w-full h-full object-cover object-top block" />`
-                        : `<span class="text-white font-bold text-xs group-hover:scale-105 transition leading-tight px-1">${itemName}</span>`
+                        ? `<img src="${safeImg}" alt="${safeItemName}" class="w-full h-full object-cover object-top block" />`
+                        : `<span class="text-white font-bold text-xs group-hover:scale-105 transition leading-tight px-1">${safeItemName}</span>`
                       }
-                      <span class="absolute bottom-1 text-[9px] text-white bg-black/65 px-1.5 py-0.5 rounded-full border border-white/10 max-w-[84px] truncate">${itemName}</span>
+                      <span class="absolute bottom-1 text-[9px] text-white bg-black/65 px-1.5 py-0.5 rounded-full border border-white/10 max-w-[84px] truncate">${safeItemName}</span>
                     </div>
                   `;
                 }).join('')}
@@ -530,12 +628,13 @@
               <div class="flex items-center justify-between">
                 <div>
                   <span class="text-[10px] sm:text-xs text-slate-400 block">Account ID</span>
-                  <span class="text-base sm:text-lg font-bold text-white tracking-wide">${acc.id}</span>
+                  <span class="text-base sm:text-lg font-bold text-white tracking-wide">${safeAccId}</span>
                 </div>
               </div>
 
               <div>
-                <button onclick="copyAccountId(this, '${acc.id}')" 
+                <button data-acc-id="${safeAccId}"
+                        onclick="copyAccountId(this, this.dataset.accId)" 
                         class="w-full bg-[#1b203e] hover:bg-[#2b3258] text-slate-200 py-2 px-3 rounded-lg text-xs font-bold border border-[#2b3258] transition flex items-center justify-center gap-1.5">
                   <svg class="w-3.5 h-3.5 text-purple-400 copy-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
                   <span class="btn-label">Copy Account ID</span>
@@ -547,7 +646,6 @@
         `;
       }).join('');
 
-      // UPDATE PAGINATION CONTROLS DISPLAY
       if (paginationContainer) {
         if (totalItems > ITEMS_PER_PAGE) {
           paginationContainer.classList.remove('hidden');
