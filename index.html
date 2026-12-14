@@ -276,6 +276,12 @@
 
   <script>
     const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz-VmbokM4jj8N6C9OGgVC6JhwifkU7RJOxEn2qEoZLS4-S-6azlGvE4uUOykL-p1UE/exec";
+    const HIDDEN_ITEMS = ["akun simpanan"];
+
+    function isHiddenItem(name) {
+      const normalized = String(name ?? '').trim().toLowerCase();
+      return !normalized || HIDDEN_ITEMS.includes(normalized);
+    }
 
     let ALL_ITEMS = [
       { name: 'Alf', img: '', star: 5 },
@@ -349,14 +355,16 @@
         const data = await response.json();
 
         if (data && Array.isArray(data.items) && data.items.length > 0) {
-          ALL_ITEMS = data.items.map(it => {
-            const starNum = parseInt(String(it.star ?? '').trim(), 10);
-            return {
-              name: it.name,
-              img: it.img || '',
-              star: starNum === 4 ? 4 : 5
-            };
-          });
+          ALL_ITEMS = data.items
+            .filter(it => !isHiddenItem(it && it.name))
+            .map(it => {
+              const starNum = parseInt(String(it.star ?? '').trim(), 10);
+              return {
+                name: it.name,
+                img: it.img || '',
+                star: starNum === 4 ? 4 : 5
+              };
+            });
         }
 
         if (data && Array.isArray(data.accounts)) {
@@ -419,7 +427,8 @@
     function renderQuickFilters() {
       const container = document.getElementById('quick-filter-container');
       if (!container) return;
-      const sortedItems = [...ALL_ITEMS].sort((a, b) => getSortPriority(a.name) - getSortPriority(b.name));
+      const visibleItems = ALL_ITEMS.filter(item => !isHiddenItem(item && item.name));
+      const sortedItems = [...visibleItems].sort((a, b) => getSortPriority(a.name) - getSortPriority(b.name));
       container.innerHTML = sortedItems.map(item => {
         const count = selectedFilters[item.name] || 0;
         const isSelected = count > 0;
@@ -460,7 +469,7 @@
         `;
       }).join('');
 
-      const selectedKeys = Object.keys(selectedFilters);
+      const selectedKeys = Object.keys(selectedFilters).filter(k => !isHiddenItem(k));
       const badge = document.getElementById('selected-count-badge');
       if (badge) {
         if (selectedKeys.length > 0) {
@@ -473,7 +482,7 @@
     }
 
     function adjustFilterCount(itemName, delta) {
-      if (!itemName) return;
+      if (!itemName || isHiddenItem(itemName)) return;
       const current = selectedFilters[itemName] || 0;
       const next = current + delta;
 
@@ -490,6 +499,7 @@
     }
 
     function toggleQuickFilter(itemName) {
+      if (!itemName || isHiddenItem(itemName)) return;
       if (!selectedFilters[itemName]) {
         selectedFilters[itemName] = 1;
         currentPage = 1;
@@ -522,7 +532,7 @@
       const container = document.getElementById('active-tags-container');
       if (!bar || !container) return;
 
-      const keys = Object.keys(selectedFilters);
+      const keys = Object.keys(selectedFilters).filter(k => !isHiddenItem(k));
 
       if (keys.length === 0) {
         bar.classList.add('hidden');
@@ -560,7 +570,7 @@
       const paginationContainer = document.getElementById('pagination-container');
       if (!listContainer) return;
 
-      const filterEntries = Object.entries(selectedFilters);
+      const filterEntries = Object.entries(selectedFilters).filter(([name]) => !isHiddenItem(name));
 
       const filteredAccounts = accountsData.filter(acc => {
         const statusText = String(acc.status || '').toLowerCase();
@@ -568,9 +578,11 @@
         if (filterEntries.length === 0) return true;
 
         const accCounts = {};
-        (acc.items || []).forEach(it => {
-          accCounts[it] = (accCounts[it] || 0) + 1;
-        });
+        (acc.items || [])
+          .filter(it => !isHiddenItem(it))
+          .forEach(it => {
+            accCounts[it] = (accCounts[it] || 0) + 1;
+          });
 
         return filterEntries.every(([itemName, requiredCount]) => {
           return (accCounts[itemName] || 0) >= requiredCount;
@@ -601,12 +613,13 @@
 
       listContainer.innerHTML = paginatedAccounts.map(acc => {
         const safeAccId = escapeAttr(acc.id);
+        const visibleAccItems = (acc.items || []).filter(itemName => !isHiddenItem(itemName));
         return `
           <div class="bg-[#111428] border border-[#2b3258] rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4 sm:gap-6 hover:border-slate-600 transition">
             
             <div class="flex-1 w-full pb-1">
               <div class="flex items-center gap-2 flex-wrap">
-                ${(acc.items || []).map(itemName => {
+                ${visibleAccItems.map(itemName => {
                   const itemInfo = getItemInfo(itemName);
                   const rarity = getRarityStyle(itemInfo.star);
                   const safeItemName = escapeAttr(itemName);
