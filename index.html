@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Silver Palace - Live Account Inventory</title>
+  <title>Whisperborne - Live Account Inventory</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&display=swap" rel="stylesheet">
@@ -49,54 +49,6 @@
       object-position: center 15%;
     }
 
-    /* COUNTER CONTROLS ON SELECTED FILTER CARD (NON-BOLD & GREEN) */
-    .filter-counter-bar {
-      position: absolute;
-      inset-x: 6px;
-      bottom: 6px;
-      z-index: 15;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 4px;
-      padding: 2.5px 5px;
-      border-radius: 8px;
-      background: rgba(17, 20, 40, 0.92);
-      border: 1.5px solid #a855f7;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6);
-      backdrop-filter: blur(4px);
-    }
-    .filter-step-btn {
-      width: 24px;
-      height: 22px;
-      border-radius: 5px;
-      background: #1b203e;
-      color: #34d399;
-      border: 1px solid #3b4268;
-      font-size: 13px;
-      font-weight: 500;
-      line-height: 1;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .filter-step-btn:hover {
-      background: #8b5cf6;
-      color: #ffffff;
-      border-color: #c084fc;
-      transform: scale(1.05);
-    }
-    .filter-count-pill {
-      font-size: 12px;
-      font-weight: 500;
-      color: #34d399;
-      padding: 0 2px;
-      line-height: 1;
-      letter-spacing: -0.5px;
-    }
-
     /* NIGHT SAKURA HEADER */
     .night-sakura-header {
       position: relative;
@@ -109,7 +61,7 @@
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
     }
 
-    /* STYLIZED SILVER PALACE TITLE */
+    /* STYLIZED WHISPERBORNE TITLE */
     .palace-title {
       font-family: 'Cinzel', Georgia, serif;
       font-weight: 800;
@@ -181,12 +133,7 @@
     <div class="relative z-10 max-w-7xl mx-auto flex items-center justify-between gap-3">
       <div class="flex items-baseline gap-2.5 flex-wrap">
         <h1 class="palace-title text-base sm:text-xl uppercase leading-none inline-flex items-center gap-1.5">
-          <span>SILVER</span>
-          <svg class="w-4 h-4 sm:w-5 sm:h-5 inline-block shrink-0 text-purple-200/90" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M12 12C12 10.3 13.3 9 15 9C17.2 9 19 10.8 19 13C19 16.3 16.3 19 13 19C8.6 19 5 15.4 5 11C5 6.6 8.6 3 13 3C16.8 3 20.1 5.6 21 9.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
-            <path d="M12 12C10.9 12 10 11.1 10 10C10 8.3 11.3 7 13 7C15.2 7 17 8.8 17 11" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" opacity="0.7" />
-          </svg>
-          <span>PALACE</span>
+          <span>WHISPERBORNE</span>
         </h1>
         <span class="text-xs text-purple-200/75">Account Catalog</span>
       </div>
@@ -207,7 +154,7 @@
           </div>
           <div>
             <h2 class="text-base sm:text-lg font-bold text-white">Quick Filter Characters</h2>
-            <p class="text-xs text-slate-400">Select characters or adjust dupe count (- / +) to filter accounts</p>
+            <p class="text-xs text-slate-400">Select characters to filter accounts</p>
           </div>
         </div>
         <div class="flex items-center gap-2">
@@ -276,22 +223,17 @@
 
   <script>
     const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz-VmbokM4jj8N6C9OGgVC6JhwifkU7RJOxEn2qEoZLS4-S-6azlGvE4uUOykL-p1UE/exec";
-    const HIDDEN_ITEMS = ["akun simpanan"];
+    const HIDDEN_ITEMS = [];
 
     function isHiddenItem(name) {
       const normalized = String(name ?? '').trim().toLowerCase();
       return !normalized || HIDDEN_ITEMS.includes(normalized);
     }
 
-    let ALL_ITEMS = [
-      { name: 'Alf', img: '', star: 5 },
-      { name: 'Argos', img: '', star: 5 },
-      { name: 'Bentham', img: '', star: 4 },
-      { name: 'Cinderella', img: '', star: 5 }
-    ];
+    let ALL_ITEMS = [];
 
     let accountsData = [];
-    let selectedFilters = {};
+    let selectedFilters = new Set();
 
     const ITEMS_PER_PAGE = 5;
     let currentPage = 1;
@@ -417,21 +359,15 @@
       };
     }
 
-    function getSortPriority(name) {
-      const lower = String(name || '').trim().toLowerCase();
-      if (lower === 'female mc') return 0;
-      if (lower === 'male mc') return 1;
-      return 2;
-    }
-
     function renderQuickFilters() {
       const container = document.getElementById('quick-filter-container');
       if (!container) return;
       const visibleItems = ALL_ITEMS.filter(item => !isHiddenItem(item && item.name));
-      const sortedItems = [...visibleItems].sort((a, b) => getSortPriority(a.name) - getSortPriority(b.name));
+      const sortedItems = [...visibleItems].sort((a, b) =>
+        String(a.name || '').trim().localeCompare(String(b.name || '').trim(), undefined, { sensitivity: 'base' })
+      );
       container.innerHTML = sortedItems.map(item => {
-        const count = selectedFilters[item.name] || 0;
-        const isSelected = count > 0;
+        const isSelected = selectedFilters.has(item.name);
         const rarity = getRarityStyle(item.star);
         const safeName = escapeAttr(item.name);
         const safeImg = escapeAttr(item.img);
@@ -446,20 +382,6 @@
                 ? `<img src="${safeImg}" alt="${safeName}" class="w-full h-full object-cover object-top block" />`
                 : `<span class="text-white font-bold text-xs leading-tight drop-shadow-md px-1">${safeName}</span>`
               }
-              
-              ${isSelected ? `
-                <div class="filter-counter-bar" onclick="event.stopPropagation()">
-                  <button type="button"
-                          aria-label="Decrease ${safeName} count"
-                          onclick="event.stopPropagation(); adjustFilterCount(this.closest('[data-char-name]').dataset.charName, -1)"
-                          class="filter-step-btn">-</button>
-                  <span class="filter-count-pill">x${count}</span>
-                  <button type="button"
-                          aria-label="Increase ${safeName} count"
-                          onclick="event.stopPropagation(); adjustFilterCount(this.closest('[data-char-name]').dataset.charName, 1)"
-                          class="filter-step-btn">+</button>
-                </div>
-              ` : ''}
             </div>
 
             <div class="bg-[#111428]/95 py-1.5 px-1.5 text-center border-t border-[#2b3258]">
@@ -469,7 +391,7 @@
         `;
       }).join('');
 
-      const selectedKeys = Object.keys(selectedFilters).filter(k => !isHiddenItem(k));
+      const selectedKeys = [...selectedFilters].filter(k => !isHiddenItem(k));
       const badge = document.getElementById('selected-count-badge');
       if (badge) {
         if (selectedKeys.length > 0) {
@@ -481,38 +403,21 @@
       }
     }
 
-    function adjustFilterCount(itemName, delta) {
+    function toggleQuickFilter(itemName) {
       if (!itemName || isHiddenItem(itemName)) return;
-      const current = selectedFilters[itemName] || 0;
-      const next = current + delta;
-
-      if (next <= 0) {
-        delete selectedFilters[itemName];
+      if (selectedFilters.has(itemName)) {
+        selectedFilters.delete(itemName);
       } else {
-        selectedFilters[itemName] = next;
+        selectedFilters.add(itemName);
       }
-
       currentPage = 1;
       renderQuickFilters();
       renderActiveFilterBar();
       applyFilters();
     }
 
-    function toggleQuickFilter(itemName) {
-      if (!itemName || isHiddenItem(itemName)) return;
-      if (!selectedFilters[itemName]) {
-        selectedFilters[itemName] = 1;
-        currentPage = 1;
-        renderQuickFilters();
-        renderActiveFilterBar();
-        applyFilters();
-      } else {
-        adjustFilterCount(itemName, 1);
-      }
-    }
-
     function removeFilter(itemName) {
-      delete selectedFilters[itemName];
+      selectedFilters.delete(itemName);
       currentPage = 1;
       renderQuickFilters();
       renderActiveFilterBar();
@@ -520,7 +425,7 @@
     }
 
     function clearAllFilters() {
-      selectedFilters = {};
+      selectedFilters.clear();
       currentPage = 1;
       renderQuickFilters();
       renderActiveFilterBar();
@@ -532,7 +437,7 @@
       const container = document.getElementById('active-tags-container');
       if (!bar || !container) return;
 
-      const keys = Object.keys(selectedFilters).filter(k => !isHiddenItem(k));
+      const keys = [...selectedFilters].filter(k => !isHiddenItem(k));
 
       if (keys.length === 0) {
         bar.classList.add('hidden');
@@ -543,7 +448,6 @@
       container.innerHTML = keys.map(name => {
         const itemInfo = getItemInfo(name);
         const rarity = getRarityStyle(itemInfo.star);
-        const count = selectedFilters[name];
         const safeName = escapeAttr(name);
         const safeImg = escapeAttr(itemInfo.img);
         return `
@@ -551,12 +455,7 @@
             <div class="img-half rounded-md flex flex-col items-center justify-center font-bold text-white text-[10px] text-center p-0 border border-white/10 overflow-hidden" style="background: ${rarity.gradient}">
               ${itemInfo.img ? `<img src="${safeImg}" alt="${safeName}" class="w-full h-full object-cover block" />` : `<span class="px-0.5">${safeName}</span>`}
             </div>
-            <div class="flex items-center gap-1">
-              <span class="text-xs font-semibold text-white">${safeName}</span>
-              <button type="button" onclick="adjustFilterCount(this.closest('[data-active-char]').dataset.activeChar, -1)" class="w-5 h-5 rounded bg-[#111428] hover:bg-purple-700 text-slate-200 text-xs font-bold flex items-center justify-center border border-[#2b3258] transition">-</button>
-              <span class="text-[10px] bg-purple-900/80 text-purple-200 border border-purple-400/30 px-1.5 py-0.5 rounded font-bold">×${count}</span>
-              <button type="button" onclick="adjustFilterCount(this.closest('[data-active-char]').dataset.activeChar, 1)" class="w-5 h-5 rounded bg-[#111428] hover:bg-purple-700 text-slate-200 text-xs font-bold flex items-center justify-center border border-[#2b3258] transition">+</button>
-            </div>
+            <span class="text-xs font-semibold text-white">${safeName}</span>
             <button type="button" onclick="removeFilter(this.closest('[data-active-char]').dataset.activeChar)" class="text-slate-400 hover:text-red-400 transition ml-0.5 p-0.5">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
             </button>
@@ -570,23 +469,20 @@
       const paginationContainer = document.getElementById('pagination-container');
       if (!listContainer) return;
 
-      const filterEntries = Object.entries(selectedFilters).filter(([name]) => !isHiddenItem(name));
+      const filterKeys = [...selectedFilters].filter(name => !isHiddenItem(name));
 
       const filteredAccounts = accountsData.filter(acc => {
         const statusText = String(acc.status || '').toLowerCase();
         if (statusText.includes('sold')) return false;
-        if (filterEntries.length === 0) return true;
+        if (filterKeys.length === 0) return true;
 
-        const accCounts = {};
-        (acc.items || [])
-          .filter(it => !isHiddenItem(it))
-          .forEach(it => {
-            accCounts[it] = (accCounts[it] || 0) + 1;
-          });
+        const accSet = new Set(
+          (acc.items || [])
+            .filter(it => !isHiddenItem(it))
+            .map(it => String(it).toLowerCase())
+        );
 
-        return filterEntries.every(([itemName, requiredCount]) => {
-          return (accCounts[itemName] || 0) >= requiredCount;
-        });
+        return filterKeys.every(itemName => accSet.has(String(itemName).toLowerCase()));
       });
 
       if (filteredAccounts.length === 0) {
