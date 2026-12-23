@@ -188,12 +188,18 @@
     </div>
 
     <!-- ACCOUNT LIST SECTION HEADER -->
-    <div class="flex items-center pt-2">
+    <div class="flex items-center justify-between gap-3 flex-wrap pt-2">
       <div class="flex items-center gap-2.5">
         <div class="p-1.5 bg-[#1b203e] rounded-md text-purple-400 border border-[#2b3258]">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path></svg>
         </div>
         <h3 class="text-base sm:text-lg font-bold text-white tracking-wide">Available Account List</h3>
+      </div>
+
+      <div id="server-controls" class="hidden flex items-center gap-2">
+        <select id="server-filter" onchange="onServerFilterChange(this.value)" class="text-xs bg-[#1b203e] hover:bg-[#2b3258] text-slate-200 px-3 py-1.5 rounded-lg border border-[#2b3258] focus:outline-none focus:border-purple-400 transition cursor-pointer">
+          <option value="ALL">All Servers</option>
+        </select>
       </div>
     </div>
 
@@ -226,15 +232,31 @@
     const HIDDEN_ITEMS = [];
     const DEFAULT_SERVER = 'Origin 1';
 
+    const SERVER_PRIORITY = {
+      'origin 1': 0
+    };
+
     function isHiddenItem(name) {
       const normalized = String(name ?? '').trim().toLowerCase();
       return !normalized || HIDDEN_ITEMS.includes(normalized);
+    }
+
+    function getServerName(acc) {
+      return String((acc && acc.server) || DEFAULT_SERVER).trim() || DEFAULT_SERVER;
+    }
+
+    function getServerRank(serverName) {
+      const key = String(serverName || DEFAULT_SERVER).trim().toLowerCase();
+      return Object.prototype.hasOwnProperty.call(SERVER_PRIORITY, key)
+        ? SERVER_PRIORITY[key]
+        : 999;
     }
 
     let ALL_ITEMS = [];
 
     let accountsData = [];
     let selectedFilters = new Set();
+    let selectedServer = 'ALL';
 
     const ITEMS_PER_PAGE = 5;
     let currentPage = 1;
@@ -271,6 +293,7 @@
       initSakuraPetals();
       renderQuickFilters();
       renderActiveFilterBar();
+      renderServerFilterOptions();
       renderLoadingState();
 
       if (GOOGLE_SCRIPT_URL) {
@@ -328,6 +351,7 @@
 
         renderQuickFilters();
         renderActiveFilterBar();
+        renderServerFilterOptions();
         applyFilters();
       } catch (err) {
         const listContainer = document.getElementById('account-list');
@@ -340,6 +364,39 @@
           `;
         }
       }
+    }
+
+    function renderServerFilterOptions() {
+      const select = document.getElementById('server-filter');
+      const controls = document.getElementById('server-controls');
+      if (!select) return;
+
+      const availableAccounts = accountsData.filter(acc => !String(acc.status || '').toLowerCase().includes('sold'));
+      const servers = [...new Set(availableAccounts.map(acc => getServerName(acc)))].sort((a, b) => {
+        const rankDiff = getServerRank(a) - getServerRank(b);
+        if (rankDiff !== 0) return rankDiff;
+        return a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
+      });
+
+      if (selectedServer !== 'ALL' && !servers.some(s => s.toLowerCase() === selectedServer.toLowerCase())) {
+        selectedServer = 'ALL';
+      }
+
+      select.innerHTML = `<option value="ALL">All Servers</option>` + servers.map(srv => {
+        const safeSrv = escapeAttr(srv);
+        const isSelected = selectedServer.toLowerCase() === srv.toLowerCase() ? ' selected' : '';
+        return `<option value="${safeSrv}"${isSelected}>${safeSrv}</option>`;
+      }).join('');
+
+      if (controls) {
+        controls.classList.toggle('hidden', servers.length <= 1);
+      }
+    }
+
+    function onServerFilterChange(value) {
+      selectedServer = value || 'ALL';
+      currentPage = 1;
+      applyFilters();
     }
 
     function getItemInfo(name) {
@@ -427,9 +484,11 @@
 
     function clearAllFilters() {
       selectedFilters.clear();
+      selectedServer = 'ALL';
       currentPage = 1;
       renderQuickFilters();
       renderActiveFilterBar();
+      renderServerFilterOptions();
       applyFilters();
     }
 
@@ -472,19 +531,36 @@
 
       const filterKeys = [...selectedFilters].filter(name => !isHiddenItem(name));
 
-      const filteredAccounts = accountsData.filter(acc => {
-        const statusText = String(acc.status || '').toLowerCase();
-        if (statusText.includes('sold')) return false;
-        if (filterKeys.length === 0) return true;
+      const filteredAccounts = accountsData
+        .filter(acc => {
+          const statusText = String(acc.status || '').toLowerCase();
+          if (statusText.includes('sold')) return false;
 
-        const accSet = new Set(
-          (acc.items || [])
-            .filter(it => !isHiddenItem(it))
-            .map(it => String(it).toLowerCase())
-        );
+          if (selectedServer !== 'ALL') {
+            if (getServerName(acc).toLowerCase() !== selectedServer.toLowerCase()) return false;
+          }
 
-        return filterKeys.every(itemName => accSet.has(String(itemName).toLowerCase()));
-      });
+          if (filterKeys.length === 0) return true;
+
+          const accSet = new Set(
+            (acc.items || [])
+              .filter(it => !isHiddenItem(it))
+              .map(it => String(it).toLowerCase())
+          );
+
+          return filterKeys.every(itemName => accSet.has(String(itemName).toLowerCase()));
+        })
+        .sort((a, b) => {
+          const srvA = getServerName(a);
+          const srvB = getServerName(b);
+          const rankDiff = getServerRank(srvA) - getServerRank(srvB);
+          if (rankDiff !== 0) return rankDiff;
+
+          const srvCmp = srvA.localeCompare(srvB, undefined, { numeric: true, sensitivity: 'base' });
+          if (srvCmp !== 0) return srvCmp;
+
+          return String(a.id || '').localeCompare(String(b.id || ''), undefined, { numeric: true, sensitivity: 'base' });
+        });
 
       if (filteredAccounts.length === 0) {
         listContainer.innerHTML = `
@@ -510,7 +586,7 @@
 
       listContainer.innerHTML = paginatedAccounts.map(acc => {
         const safeAccId = escapeAttr(acc.id);
-        const safeServer = escapeAttr(acc.server || DEFAULT_SERVER);
+        const safeServer = escapeAttr(getServerName(acc));
         const visibleAccItems = (acc.items || []).filter(itemName => !isHiddenItem(itemName));
         return `
           <div class="bg-[#111428] border border-[#2b3258] rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4 sm:gap-6 hover:border-slate-600 transition">
