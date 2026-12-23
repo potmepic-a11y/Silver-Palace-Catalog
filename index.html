@@ -49,6 +49,43 @@
       object-position: center 15%;
     }
 
+    /* LIMITED CHARACTER STYLING */
+    .limited-card {
+      border-color: rgba(251, 191, 36, 0.9) !important;
+      box-shadow:
+        0 0 0 1px rgba(254, 240, 138, 0.35),
+        0 0 16px rgba(245, 158, 11, 0.28);
+    }
+    .limited-card-selected {
+      box-shadow:
+        0 0 0 2px rgba(192, 132, 252, 0.75),
+        0 0 18px rgba(245, 158, 11, 0.35);
+    }
+    .limited-badge {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      z-index: 10;
+      font-size: 8px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      line-height: 1;
+      padding: 3px 5px;
+      border-radius: 999px;
+      color: #2b1600;
+      background: linear-gradient(135deg, #fef08a 0%, #f59e0b 55%, #d97706 100%);
+      border: 1px solid rgba(255, 251, 235, 0.75);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+      pointer-events: none;
+    }
+    .limited-badge-sm {
+      top: 4px;
+      right: 4px;
+      font-size: 7px;
+      padding: 2px 4px;
+    }
+
     /* NIGHT SAKURA HEADER */
     .night-sakura-header {
       position: relative;
@@ -328,7 +365,8 @@
               return {
                 name: it.name,
                 img: it.img || '',
-                star: starNum === 4 ? 4 : 5
+                star: starNum === 4 ? 4 : 5,
+                limited: Boolean(it.limited)
               };
             });
         }
@@ -401,7 +439,7 @@
 
     function getItemInfo(name) {
       const found = ALL_ITEMS.find(i => i.name.toLowerCase() === String(name).toLowerCase());
-      return found || { name: name, img: '', star: 5 };
+      return found || { name: name, img: '', star: 5, limited: false };
     }
 
     function getRarityStyle(star) {
@@ -426,24 +464,30 @@
       );
       container.innerHTML = sortedItems.map(item => {
         const isSelected = selectedFilters.has(item.name);
+        const isLimited = Boolean(item.limited);
         const rarity = getRarityStyle(item.star);
         const safeName = escapeAttr(item.name);
         const safeImg = escapeAttr(item.img);
 
+        const stateClass = isSelected
+          ? `border-purple-400 ring-2 ring-purple-500/50 scale-[1.02] ${isLimited ? 'limited-card limited-card-selected' : ''}`
+          : `${rarity.borderClass} hover:border-white/50 ${isLimited ? 'limited-card' : ''}`;
+
         return `
           <div data-char-name="${safeName}"
                onclick="toggleQuickFilter(this.dataset.charName)" 
-               class="w-[calc((100%-12px)/3)] sm:w-28 flex-shrink-0 cursor-pointer rounded-xl overflow-hidden border transition-all duration-200 select-none group flex flex-col ${isSelected ? 'border-purple-400 ring-2 ring-purple-500/50 scale-[1.02]' : `${rarity.borderClass} hover:border-white/50`}">
+               class="w-[calc((100%-12px)/3)] sm:w-28 flex-shrink-0 cursor-pointer rounded-xl overflow-hidden border transition-all duration-200 select-none group flex flex-col ${stateClass}">
             
             <div class="img-compact w-full flex items-center justify-center p-0 text-center relative overflow-hidden" style="background: ${rarity.gradient}">
+              ${isLimited ? `<span class="limited-badge">LIMITED</span>` : ''}
               ${item.img
                 ? `<img src="${safeImg}" alt="${safeName}" class="w-full h-full object-cover object-top block" />`
                 : `<span class="text-white font-bold text-xs leading-tight drop-shadow-md px-1">${safeName}</span>`
               }
             </div>
 
-            <div class="bg-[#111428]/95 py-1.5 px-1.5 text-center border-t border-[#2b3258]">
-              <span class="text-[11px] font-semibold text-slate-200 group-hover:text-purple-300 transition truncate block">${safeName}</span>
+            <div class="bg-[#111428]/95 py-1.5 px-1.5 text-center border-t ${isLimited ? 'border-amber-400/50' : 'border-[#2b3258]'}">
+              <span class="text-[11px] font-semibold ${isLimited ? 'text-amber-200' : 'text-slate-200'} group-hover:text-purple-300 transition truncate block">${safeName}</span>
             </div>
           </div>
         `;
@@ -507,15 +551,17 @@
       bar.classList.remove('hidden');
       container.innerHTML = keys.map(name => {
         const itemInfo = getItemInfo(name);
+        const isLimited = Boolean(itemInfo.limited);
         const rarity = getRarityStyle(itemInfo.star);
         const safeName = escapeAttr(name);
         const safeImg = escapeAttr(itemInfo.img);
         return `
-          <div data-active-char="${safeName}" class="flex items-center gap-2 bg-[#1b203e] border border-purple-500/40 rounded-lg p-1.5 pr-2.5 shadow-md">
-            <div class="img-half rounded-md flex flex-col items-center justify-center font-bold text-white text-[10px] text-center p-0 border border-white/10 overflow-hidden" style="background: ${rarity.gradient}">
+          <div data-active-char="${safeName}" class="flex items-center gap-2 bg-[#1b203e] border ${isLimited ? 'border-amber-400/70' : 'border-purple-500/40'} rounded-lg p-1.5 pr-2.5 shadow-md">
+            <div class="img-half rounded-md flex flex-col items-center justify-center font-bold text-white text-[10px] text-center p-0 border ${isLimited ? 'border-amber-300/80' : 'border-white/10'} overflow-hidden" style="background: ${rarity.gradient}">
               ${itemInfo.img ? `<img src="${safeImg}" alt="${safeName}" class="w-full h-full object-cover block" />` : `<span class="px-0.5">${safeName}</span>`}
             </div>
-            <span class="text-xs font-semibold text-white">${safeName}</span>
+            <span class="text-xs font-semibold ${isLimited ? 'text-amber-200' : 'text-white'}">${safeName}</span>
+            ${isLimited ? `<span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 border border-amber-400/40">Limited</span>` : ''}
             <button type="button" onclick="removeFilter(this.closest('[data-active-char]').dataset.activeChar)" class="text-slate-400 hover:text-red-400 transition ml-0.5 p-0.5">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
             </button>
@@ -595,11 +641,13 @@
               <div class="flex items-center gap-2 flex-wrap">
                 ${visibleAccItems.map(itemName => {
                   const itemInfo = getItemInfo(itemName);
+                  const isLimited = Boolean(itemInfo.limited);
                   const rarity = getRarityStyle(itemInfo.star);
                   const safeItemName = escapeAttr(itemName);
                   const safeImg = escapeAttr(itemInfo.img);
                   return `
-                    <div class="acc-item-img flex-shrink-0 rounded-lg overflow-hidden border ${rarity.borderClass} flex items-center justify-center p-0 text-center relative group shadow-md" style="background: ${rarity.gradient}">
+                    <div class="acc-item-img flex-shrink-0 rounded-lg overflow-hidden border ${isLimited ? 'limited-card' : rarity.borderClass} flex items-center justify-center p-0 text-center relative group shadow-md" style="background: ${rarity.gradient}">
+                      ${isLimited ? `<span class="limited-badge limited-badge-sm">LIMITED</span>` : ''}
                       ${itemInfo.img
                         ? `<img src="${safeImg}" alt="${safeItemName}" class="w-full h-full object-cover object-top block" />`
                         : `<span class="text-white font-bold text-xs group-hover:scale-105 transition leading-tight px-1">${safeItemName}</span>`
