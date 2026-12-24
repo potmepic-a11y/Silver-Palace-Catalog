@@ -238,7 +238,7 @@
     </div>
 
     <!-- ACCOUNT LIST SECTION HEADER -->
-    <div class="flex items-center justify-between gap-3 flex-wrap pt-2">
+    <div id="account-list-section" class="scroll-mt-4 flex items-center justify-between gap-3 flex-wrap pt-2">
       <div class="flex items-center gap-2.5">
         <div class="p-1.5 bg-[#1b203e] rounded-md text-purple-400 border border-[#2b3258]">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path></svg>
@@ -716,7 +716,11 @@
     function changePage(direction) {
       currentPage += direction;
       applyFilters();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      const target = document.getElementById('account-list-section') || document.getElementById('account-list');
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     }
 
     function copyAccountId(btn, accId) {
